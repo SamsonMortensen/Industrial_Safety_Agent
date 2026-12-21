@@ -1,0 +1,18 @@
+[
+  {
+    "group": "A",
+    "camera_pairs": 30,
+    "frames_reviewed": 30,
+    "marked_reviewed": 17,
+    "comparison_reviews": 13,
+    "first_box": 5
+  },
+  {
+    "group": "B",
+    "camera_pairs": 17,
+    "frames_reviewed": 17,
+    "marked_reviewed": 10,
+    "comparison_reviews": 7,
+    "first_box": 4
+  }
+]
