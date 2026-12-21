@@ -4,6 +4,10 @@ A local, retrieval-grounded safety auditor for intermodal yard operations. It ev
 
 The project combines structured safety rules, local language models, authentic incident narratives, deterministic controls, and a camera-neutral observation interface. Operational data and model inference remain local.
 
+## Try the offline smoke review demo
+
+Run `python -B code/vision_review_demo.py` from the repository root with Python 3.11 or newer. The demo uses synthetic examples and [saved results](docs/OFFLINE_VISION.md). No camera or extra packages are needed.
+
 ## Data analytics and experimental results
 
 This project also documents the analysis behind the build: data profiling, baseline comparisons, source-group validation, confidence bounds, error analysis, and probability calibration. The [results report](docs/RESULTS.md) shows saved runs, their denominators, and the decisions they support, including ties and a calibration experiment that did not improve validation scores.
