@@ -22,7 +22,7 @@ BASE_CAPTURE_SOURCES = (
 )
 ADDED_CAPTURE_DEPENDENCIES = (
     "code/investigation_support.py", "code/wording_retrieval.py",
-    "code/evidence_embeddings.py", "code/citation_alignment.py",
+    "code/evidence_embeddings.py", "code/citation_alignment.py", "code/audit_outcomes.py",
 )
 
 

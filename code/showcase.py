@@ -171,8 +171,11 @@ class OneRequestReasoner:
                 "The one-request model budget for this tour has been used.",
                 "showcase_budget",
             )
-        self.calls += 1
-        return self.delegate.decide(observation, candidates)
+        decision = self.delegate.decide(observation, candidates)
+        # A search with no usable excerpt never reaches the local model.
+        if decision.source != "no_excerpts":
+            self.calls += 1
+        return decision
 
 
 def make_investigator(chunks: list[dict], reasoner=None, *, semantic_index=None, retrieval_profile="reference"):
@@ -506,7 +509,7 @@ def run_showcase(observations, *, benchmark_cases=16, reasoner=None, root=ROOT, 
                 name: file_hash(root / name)
                 for name in ("code/showcase.py", "code/investigation_support.py",
                              "code/wording_retrieval.py", "code/citation_alignment.py", "code/evidence_embeddings.py",
-                             "code/autonomous_investigator.py", "code/hybrid_policy.py",
+                             "code/autonomous_investigator.py", "code/hybrid_policy.py", "code/audit_outcomes.py",
                              "json/regulations.json", "json/statutes.json")
             },
             "measurement_scope": "Tour work after imports; peak resident memory of this Python process only. Ollama memory is excluded.",

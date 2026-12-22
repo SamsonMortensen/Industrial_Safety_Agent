@@ -1,7 +1,10 @@
 # Exercise copied README control flow. Python and Git calls below are mocks.
 param([string]$Readme = (Join-Path (Split-Path $PSScriptRoot -Parent) 'README.md'))
 $ErrorActionPreference = 'Stop'
-$body = [System.IO.File]::ReadAllText($Readme)
+$advanced = Join-Path (Split-Path $Readme -Parent) 'docs/SETUP_AND_EXPERIMENTS.md'
+$landing = [System.IO.File]::ReadAllText($Readme)
+if (-not $landing.Contains('(docs/SETUP_AND_EXPERIMENTS.md)')) { throw 'The README must link to the advanced setup guide.' }
+$body = $landing + [Environment]::NewLine + [System.IO.File]::ReadAllText($advanced)
 $blocks = @([regex]::Matches($body, '(?ms)^```powershell\r?\n(.*?)^```') | ForEach-Object { $_.Groups[1].Value })
 $passed = [System.Collections.Generic.List[string]]::new()
 foreach ($block in $blocks) {
@@ -190,6 +193,7 @@ try {
         schema = 'readme_powershell_mock_checks_v1'
         status = 'passed'
         powershell_version = $PSVersionTable.PSVersion.ToString()
+        advanced_sha256 = (Get-FileHash -LiteralPath $advanced -Algorithm SHA256).Hash.ToLowerInvariant()
         readme_sha256 = (Get-FileHash -LiteralPath $Readme -Algorithm SHA256).Hash.ToLowerInvariant()
         checks_passed = $passed.Count
         checks = @($passed)

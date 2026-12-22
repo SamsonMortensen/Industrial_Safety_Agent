@@ -15,20 +15,28 @@ FIGURES = ("retrieval_before_after.png", "original_nine_misses.png", "retrieval_
 COHORTS = {"primary64": "Original 64 development cases", "additional80": "Additional 80 public cases", "all144": "All 144 public cases"}
 EARLIER_REPRODUCTION = f"{DATA}/reproductions/decision_scoring_20261114.json"
 EARLIER_REPRODUCTION_SHA256_LF = "50df94f5dc07db5d97f126a5edc805426ff0d84dba1041632694836a07a442a7"
-PREVIOUS_REPRODUCTION = f"{DATA}/reproductions/actionable_investigation_20261115.json"
-PREVIOUS_REPRODUCTION_SHA256_LF = "6762d62fc9a31cbead74ad28c640a7fef27a8eea554933cb025e61a18009075a"
-REPRODUCTION = f"{DATA}/reproductions/wording_retrieval_20261115.json"
-REPRODUCTION_SCHEMA = "lexical_retrieval_compatibility_reproduction_v3"
+ACTIONABLE_REPRODUCTION = f"{DATA}/reproductions/actionable_investigation_20261115.json"
+ACTIONABLE_SHA256_LF = "6762d62fc9a31cbead74ad28c640a7fef27a8eea554933cb025e61a18009075a"
+PREVIOUS_REPRODUCTION = f"{DATA}/reproductions/wording_retrieval_20261115.json"
+PREVIOUS_REPRODUCTION_SHA256_LF = "db2542b5c363e57219bb3d56bc6e473ded803c5ac61e2251d148628e5e19248b"
+PREVIOUS_MANIFEST = "docs/results/retrieval_compatibility_manifest_v3.json"
+PREVIOUS_MANIFEST_SHA256_LF = "8813cb9479071591d2d447921f3d8259c647bb2bcc8173e08b461511c6a6bf7c"
+REPRODUCTION = f"{DATA}/reproductions/reasoner_contract_20261222.json"
+REPRODUCTION_SCHEMA = "lexical_retrieval_compatibility_reproduction_v4"
 HISTORICAL_MANIFEST = "docs/results/retrieval_manifest.json"
 HISTORICAL_MANIFEST_SHA256_LF = "f22a154aaca3d223d0cdaa58c373f5345c5303452c997d21e1a487ee4ecfd2ce"
-COMPATIBILITY_MANIFEST = "docs/results/retrieval_compatibility_manifest_v3.json"
-# Compare this revision with PR #6, not with a changing list of exemptions.
-# The old core, policy, helper, corpus and cases stay frozen. New interactive
-# retrieval has separate results; all reference queries and ranks stay exact.
-REPRODUCTION_CHANGED_SOURCES = ("code/showcase.py",)
-REPRODUCTION_ADDED_SOURCES = (
-    "code/wording_retrieval.py", "code/evidence_embeddings.py", "code/citation_alignment.py",
-)
+COMPATIBILITY_MANIFEST = "docs/results/retrieval_compatibility_manifest_v4.json"
+
+# The model and retriever share a file. Pin the exact revision we checked so
+# later changes to retrieval or the decision rules require a fresh comparison.
+REVIEWED_SOURCES = {
+    "code/showcase.py": "1b804ad2b123502bb4b84a317fb2bc5a22f74a84fbc987feaa63084b5b9474ae",
+    "code/autonomous_investigator.py": "18141be708c25ee593fd8013b7816980d097f115b82b353f8db99bb8a1cf8b6c",
+    "code/hybrid_policy.py": "b1e6d20a7f01c33dd568bd14503d2c6ab19813687d4e4830aba89a59326e8da9",
+    "code/audit_outcomes.py": "61e3f9fb09117d52d6586c7cd261881d691e5de6276aede3826b6bb586051327",
+}
+REPRODUCTION_CHANGED_SOURCES = ("code/autonomous_investigator.py", "code/hybrid_policy.py", "code/showcase.py")
+REPRODUCTION_ADDED_SOURCES = ("code/audit_outcomes.py",)
 
 
 def read(path):
@@ -251,17 +259,21 @@ def draw(data, out):
 def sources(root=ROOT):
     paths = [f"{DATA}/{name}.json" for name in ("before", "after", "exploration", "protocol", "candidate_freeze")] + [
         "code/capture_retrieval_run.py", "code/report_retrieval_comparison.py", "code/autonomous_investigator.py",
-        "code/public_results.py", "code/investigation_support.py", HISTORICAL_MANIFEST]
-    for name in (EARLIER_REPRODUCTION, PREVIOUS_REPRODUCTION, REPRODUCTION, *REPRODUCTION_ADDED_SOURCES):
+        "code/public_results.py", "code/investigation_support.py", "code/hybrid_policy.py", "code/showcase.py", HISTORICAL_MANIFEST]
+    for name in (EARLIER_REPRODUCTION, ACTIONABLE_REPRODUCTION, PREVIOUS_REPRODUCTION,
+                 PREVIOUS_MANIFEST, REPRODUCTION, *REPRODUCTION_ADDED_SOURCES,
+                 "code/wording_retrieval.py", "code/evidence_embeddings.py", "code/citation_alignment.py"):
         if (root / name).is_file():
             paths.append(name)
     return paths
 
 
 def historical_links(root, historical):
-    """Verify both prior reproductions and every saved report without edits."""
+    """Verify all prior reproductions and every saved report without edits."""
     pinned = {EARLIER_REPRODUCTION: EARLIER_REPRODUCTION_SHA256_LF,
+              ACTIONABLE_REPRODUCTION: ACTIONABLE_SHA256_LF,
               PREVIOUS_REPRODUCTION: PREVIOUS_REPRODUCTION_SHA256_LF,
+              PREVIOUS_MANIFEST: PREVIOUS_MANIFEST_SHA256_LF,
               HISTORICAL_MANIFEST: HISTORICAL_MANIFEST_SHA256_LF}
     for name, expected in pinned.items():
         if not (root / name).is_file() or file_hash(root / name) != expected:
@@ -273,7 +285,7 @@ def historical_links(root, historical):
     if links != earlier["historical_artifacts_sha256_lf"]:
         raise ValueError("The historical after-run, protocol or freeze changed")
     previous_links = dict(links, **{EARLIER_REPRODUCTION: EARLIER_REPRODUCTION_SHA256_LF})
-    if previous_links != previous["historical_artifacts_sha256_lf"]:
+    if previous_links != read(root / ACTIONABLE_REPRODUCTION)["historical_artifacts_sha256_lf"]:
         raise ValueError("The previous reproduction chain does not match")
     if historical != read(root / DATA / "after.json"):
         raise ValueError("Historical capture differs from the unchanged after-run")
@@ -287,6 +299,11 @@ def historical_links(root, historical):
         if artifact_hash(root / name) != expected:
             raise ValueError("Historical comparison report or figure changed: " + name)
         links[name] = expected
+    links.update({EARLIER_REPRODUCTION: EARLIER_REPRODUCTION_SHA256_LF,
+                  ACTIONABLE_REPRODUCTION: ACTIONABLE_SHA256_LF,
+                  HISTORICAL_MANIFEST: HISTORICAL_MANIFEST_SHA256_LF})
+    if links != previous["historical_artifacts_sha256_lf_text_raw_png"]:
+        raise ValueError("The v3 reproduction does not match the historical evidence")
     links.update(pinned)
     return links
 
@@ -313,7 +330,8 @@ def _validate_reproduction(root, historical, reproduction):
     if set(new_hashes) != set(old_hashes) | set(REPRODUCTION_ADDED_SOURCES):
         raise ValueError("Reproduction input/source inventory changed")
     changed = {name for name in old_hashes if old_hashes[name] != new_hashes[name]}
-    if changed != set(REPRODUCTION_CHANGED_SOURCES):
+    if (changed != set(REPRODUCTION_CHANGED_SOURCES)
+            or any(new_hashes[name] != digest for name, digest in REVIEWED_SOURCES.items())):
         raise ValueError("Reproduction changes frozen retrieval code or inputs")
     for name, expected in new_hashes.items():
         if not (root / name).is_file() or file_hash(root / name) != expected:
@@ -333,7 +351,7 @@ def build_reproduction(root, candidate):
     reproduction = {
         "schema": REPRODUCTION_SCHEMA, "captured_utc": candidate["captured_utc"],
         "compatibility_only": True,
-        "scope": "The frozen lexical reference reproduces its historical queries and ranks. New interactive wording and semantic retrieval require their own development results.",
+        "scope": "The reference queries and ranks reproduce the historical run. This comparison makes no model requests and does not measure decision quality.",
         "changed_source_files": list(REPRODUCTION_CHANGED_SOURCES),
         "added_source_files": list(REPRODUCTION_ADDED_SOURCES),
         "independent_evaluation_used": False, "calibration_reserve_used": False,
@@ -346,19 +364,11 @@ def build_reproduction(root, candidate):
 
 
 def current_capture(root, historical):
-    """Use v3 for new helpers; never treat old evidence as a new-profile result."""
+    """Verify this exact reasoner revision against the saved reference ranks."""
     path = root / REPRODUCTION
     if path.is_file():
         return _validate_reproduction(root, historical, read(path))
-    if any((root / name).exists() for name in REPRODUCTION_ADDED_SOURCES):
-        raise ValueError("Current dependency requires the named retrieval reproduction")
-    # A read-only check against the unchanged PR #6 checkout remains possible.
-    historical_links(root, historical)
-    previous = read(root / PREVIOUS_REPRODUCTION)["capture"]
-    for name, expected in previous["input_and_code_sha256_lf"].items():
-        if not (root / name).is_file() or file_hash(root / name) != expected:
-            raise ValueError("Current source/input differs from the previous reproduction: " + name)
-    return previous
+    raise ValueError("Current dependency requires the named retrieval reproduction")
 
 
 def outputs():
@@ -411,7 +421,7 @@ def artifact_hash(path):
 
 def compatibility_manifest(root=ROOT):
     """Bind this checker and wrapper while retaining the previous manifest."""
-    return {"schema": "retrieval_compatibility_manifest_v3",
+    return {"schema": "retrieval_compatibility_manifest_v4",
             "historical_manifest_sha256_lf": HISTORICAL_MANIFEST_SHA256_LF,
             "inputs_sha256_lf": {p: file_hash(root / p) for p in sources(root)},
             "outputs_sha256_lf_text_raw_png": {p: artifact_hash(root / p) for p in outputs()}}
@@ -435,10 +445,10 @@ def main():
         check(fresh=args.candidate_capture)
         print("Matched retrieval comparison verified: inputs, counts, ranks, report and figures agree.")
         if (ROOT / REPRODUCTION).is_file():
-            print("Historical evidence is unchanged; the v3 reproduction verifies the frozen reference outcomes. Interactive retrieval is evaluated separately.")
+            print("Historical evidence is unchanged; the v4 reproduction verifies the frozen reference outcomes. Interactive retrieval is evaluated separately.")
         return
     write_compatibility_manifest(ROOT)
-    print("Created the v3 compatibility manifest. Historical reports, figures and evidence were preserved.")
+    print("Created the v4 compatibility manifest. Historical reports, figures and evidence were preserved.")
 
 
 if __name__ == "__main__":
