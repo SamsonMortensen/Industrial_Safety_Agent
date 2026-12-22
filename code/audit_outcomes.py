@@ -54,7 +54,19 @@ def parse_audit_response(text: Any) -> dict[str, Any]:
         cite, re.I,
     )
     valid_citation = cite.upper() == "NONE" or section is not None
-    valid = envelope and unique and status in {"CLEAR", "VIOLATION", "REVIEW"} and valid_citation and "<think" not in cleaned.lower()
+    # An explicit title must agree with the part in the bundled corpus.
+    # A second verdict can also appear on the same line as the explanation.
+    title = re.match(r"(29|49)\s*C", cite, re.I)
+    if section and section.group(1) and title:
+        part = section.group(1).split(".", 1)[0]
+        expected = {"1910": "29", "228": "49"}.get(part)
+        if expected and title.group(1) != expected:
+            valid_citation = False
+    repeated = re.search(r"\b(?:STATUS|CITATION|REASON)\s*:", reason, re.I)
+    valid = (
+        envelope and unique and status in {"CLEAR", "VIOLATION", "REVIEW"}
+        and valid_citation and not repeated and "<think" not in cleaned.lower()
+    )
     return {
         "status": status if valid else "UNPARSED",
         "citation_raw": cite,

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 from capture_retrieval_run import ADDED_CAPTURE_DEPENDENCIES, BASE_CAPTURE_SOURCES, capture_sources, file_hash
 from report_retrieval_comparison import (
-    COMPATIBILITY_MANIFEST, DATA, EARLIER_REPRODUCTION, HISTORICAL_MANIFEST,
+    ACTIONABLE_REPRODUCTION, PREVIOUS_MANIFEST, COMPATIBILITY_MANIFEST, DATA, EARLIER_REPRODUCTION, HISTORICAL_MANIFEST,
     PREVIOUS_REPRODUCTION, REPRODUCTION, REPRODUCTION_ADDED_SOURCES,
     REPRODUCTION_CHANGED_SOURCES, REPRODUCTION_SCHEMA, current_capture, read,
     artifact_hash, build_reproduction, check, outputs, validate_capture, write_compatibility_manifest,
@@ -28,7 +28,7 @@ class RetrievalReproductionTests(unittest.TestCase):
         names = set(previous["input_and_code_sha256_lf"])
         names.update(f"{DATA}/{name}.json" for name in ("before", "after", "exploration", "protocol", "candidate_freeze"))
         names.update(REPRODUCTION_ADDED_SOURCES)
-        names.update((EARLIER_REPRODUCTION, PREVIOUS_REPRODUCTION, HISTORICAL_MANIFEST,
+        names.update((EARLIER_REPRODUCTION, ACTIONABLE_REPRODUCTION, PREVIOUS_MANIFEST, PREVIOUS_REPRODUCTION, HISTORICAL_MANIFEST,
                       "code/capture_retrieval_run.py", "code/report_retrieval_comparison.py", "code/public_results.py"))
         names.update(outputs())
         for name in names:
@@ -40,12 +40,8 @@ class RetrievalReproductionTests(unittest.TestCase):
                 target.write_text("# Synthetic reviewed helper.\n", encoding="utf-8")
             else:
                 self.fail("Missing historical fixture: " + name)
-        # The historical benchmark calls the frozen QueryPlanner directly.
-        # Give only the showcase an explicit synthetic revision, keeping the
-        # policy, prior helper, retrieval core and all case outcomes frozen.
-        for name in REPRODUCTION_CHANGED_SOURCES:
-            with (self.root / name).open("a", encoding="utf-8") as stream:
-                stream.write("\n# Synthetic compatibility-test revision.\n")
+        # The shared source file and parser must match the reviewed hashes.
+        # Arbitrary edits, even with updated capture hashes, must still fail.
         candidate = copy.deepcopy(self.historical)
         candidate["retrieval_profile"] = "published_reference_lexical_v1"
         candidate["input_and_code_sha256_lf"] = {
@@ -77,7 +73,8 @@ class RetrievalReproductionTests(unittest.TestCase):
                     (self.root / name).write_bytes(original)
 
     def test_retrieval_code_corpus_and_fixture_changes_are_not_exempted(self):
-        for name in ("code/autonomous_investigator.py", "code/hybrid_policy.py", "code/investigation_support.py",
+        for name in ("code/autonomous_investigator.py", "code/audit_outcomes.py", "code/showcase.py",
+                     "code/wording_retrieval.py", "code/hybrid_policy.py", "code/investigation_support.py",
                      "json/regulations.json", "json/statutes.json", "daily_yard_log.csv"):
             with self.subTest(name=name):
                 original = (self.root / name).read_bytes()
@@ -93,7 +90,7 @@ class RetrievalReproductionTests(unittest.TestCase):
                     self.reproduction["capture"]["input_and_code_sha256_lf"][name] = old_digest
 
     def test_cannot_expand_the_reviewed_source_allowlist(self):
-        self.reproduction["changed_source_files"].append("code/autonomous_investigator.py")
+        self.reproduction["changed_source_files"].append("code/wording_retrieval.py")
         self.write_reproduction()
         with self.assertRaisesRegex(ValueError, "Unsupported named"):
             current_capture(self.root, self.historical)
@@ -209,8 +206,8 @@ class RetrievalReproductionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires the named retrieval reproduction"):
             current_capture(self.root, self.historical)
 
-    def test_both_previous_reproductions_and_the_original_manifest_are_pinned(self):
-        for name in (EARLIER_REPRODUCTION, PREVIOUS_REPRODUCTION, HISTORICAL_MANIFEST):
+    def test_all_previous_reproductions_and_manifests_are_pinned(self):
+        for name in (EARLIER_REPRODUCTION, ACTIONABLE_REPRODUCTION, PREVIOUS_MANIFEST, PREVIOUS_REPRODUCTION, HISTORICAL_MANIFEST):
             with self.subTest(name=name):
                 path = self.root / name
                 old = path.read_bytes()
@@ -238,7 +235,7 @@ class RetrievalReproductionTests(unittest.TestCase):
         before = {name: (self.root / name).read_bytes() for name in names}
         path = write_compatibility_manifest(self.root)
         self.assertEqual(path, self.root / COMPATIBILITY_MANIFEST)
-        self.assertEqual(read(path)["schema"], "retrieval_compatibility_manifest_v3")
+        self.assertEqual(read(path)["schema"], "retrieval_compatibility_manifest_v4")
         self.assertEqual(before, {name: (self.root / name).read_bytes() for name in names})
         self.assertEqual(check(self.root)["metrics"]["all144"]["after"]["hits_at_16"], 140)
         with self.assertRaises(FileExistsError):

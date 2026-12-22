@@ -33,11 +33,11 @@ from typing import (
 
 import numpy as np
 import requests
+from audit_outcomes import guard_grounded_decision, parse_audit_response
 from ollama_config import ollama_base_url
 
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)?")
 NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
-SECTION_RE = re.compile(r"\b(?:\d{3,4}\.\d+|21103)\b")
 
 STOPWORDS = {
     "a",
@@ -691,9 +691,21 @@ class OllamaGroundedReasoner:
     def decide(
         self, observation: Observation, candidates: Sequence[RetrievalCandidate]
     ) -> GroundedDecision:
+        # Check the reply against the excerpts we actually put in the prompt.
+        # A section farther down the search results cannot support this answer.
+        displayed = [
+            candidate for candidate in candidates[:8]
+            if isinstance(candidate.section, str) and candidate.section.strip()
+            and isinstance(candidate.text, str) and candidate.text[:1200].strip()
+        ]
+        if not displayed:
+            return GroundedDecision(
+                "REVIEW", None, "No governing excerpts were available. Review the observation.",
+                "no_excerpts", 0.0,
+            )
         context = "\n\n".join(
             f"[{candidate.citation} - {candidate.heading}]\n{candidate.text[:1200]}"
-            for candidate in candidates[:8]
+            for candidate in displayed
         )
         prompt = f"""You are reviewing structured safety evidence against retrieved federal law.
 Use only the retrieved authorities. Do not infer an unobserved fact. If legal scope, a threshold,
@@ -708,7 +720,7 @@ RETRIEVED AUTHORITIES:
 
 Return exactly:
 STATUS: CLEAR, VIOLATION, or REVIEW
-CITATION: one retrieved section number, or NONE
+CITATION: one supplied section number for VIOLATION, otherwise NONE
 REASON: one evidence-led sentence.
 """
         try:
@@ -737,30 +749,19 @@ REASON: one evidence-led sentence.
                 "reasoner_error",
             )
 
-        status_match = re.search(r"STATUS:\s*(CLEAR|VIOLATION|REVIEW)", text, re.I)
-        citation_match = re.search(r"CITATION:\s*([^\n]+)", text, re.I)
-        reason_match = re.search(r"REASON:\s*([^\n]+)", text, re.I)
-        status = status_match.group(1).upper() if status_match else "REVIEW"
-        raw_citation = citation_match.group(1) if citation_match else "NONE"
-        section_match = SECTION_RE.search(raw_citation)
-        citation = section_match.group(0) if section_match else None
-        allowed = {candidate.section for candidate in candidates}
-        reason = (
-            reason_match.group(1).strip()
-            if reason_match
-            else "Response did not provide a reason."
+        result = guard_grounded_decision(
+            parse_audit_response(text), {candidate.section for candidate in displayed}
         )
-        if status == "VIOLATION" and citation not in allowed:
+        status = result["status"]
+        if status == "UNPARSED":
             return GroundedDecision(
-                "REVIEW",
-                None,
-                "The proposed citation was not in the retrieved candidate set.",
-                "grounding_guard",
-                0.0,
+                status, None, "The model reply was incomplete or ambiguous. Review the observation.",
+                "reasoner_unparsed", 0.0,
             )
-        if status != "VIOLATION":
-            citation = None
-        return GroundedDecision(status, citation, reason, "local_grounded_reasoner")
+        if result.get("decision_source") == "grounding_guard":
+            return GroundedDecision(status, None, result["reason"], "grounding_guard", 0.0)
+        citation = result["citation"] if status == "VIOLATION" else None
+        return GroundedDecision(status, citation, result["reason"], "local_grounded_reasoner")
 
 
 @dataclass(frozen=True)

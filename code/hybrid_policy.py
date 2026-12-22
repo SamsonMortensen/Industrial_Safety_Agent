@@ -403,6 +403,41 @@ def _fall_exposure(incident: str) -> bool:
                for clause in CLAUSE_BOUNDARY.split(incident))
 
 
+LIVE_PART_WORK = re.compile(
+    r"\b(?:employees?|workers?|technicians?|electricians?|operators?|personnel) "
+    r"(?:(?:is|are|was|were) )?(?:work|works|worked|working) (?:on )?(?:the )?"
+    r"(?:exposed|unguarded) (?:live|energi[sz]ed) (?:electrical |circuit )?(?:parts?|conductors?)\b"
+)
+MISSING_ELECTRICAL_PPE = re.compile(
+    r"\b(?:without (?:using |wearing )?|(?:with )?no )(?:any )?(?:electrical )?"
+    r"(?:(?:personal )?protective equipment|ppe)\b(?: in use)?\.?"
+)
+
+
+def _electrical_work_report(incident: str, equipment: str) -> Optional[PolicyDecision]:
+    """Keep a report of missing protection separate from an approach distance."""
+    work = LIVE_PART_WORK.search(incident)
+    if not work:
+        return None
+    # A structured observation may repeat its summary as an equipment relation.
+    # Only accept that exact repetition. More context can change the meaning.
+    report = incident.partition(";")[0]
+    repeated = f"{report}; {equipment} reported {report}"
+    if (incident in (report, repeated)
+            and incident[:work.start()] in ("", "a ", "an ", "the ")
+            and MISSING_ELECTRICAL_PPE.fullmatch(report[work.end():].lstrip())):
+        return _decision(
+            "VIOLATION", "1910.335",
+            "The report describes work on exposed live parts without protective equipment.",
+            "electrical_ppe", ["work on exposed live parts", "no protective equipment in use"],
+        )
+    return _decision(
+        "REVIEW", None,
+        "Confirm the work on live parts and what protection was in use.",
+        "electrical_ppe", [],
+    )
+
+
 def _electrical_actor_exposure(incident: str) -> bool:
     # An open panel suggests a guarding question, but does not establish that
     # someone worked on live parts or brought equipment inside an approach
@@ -420,8 +455,8 @@ def _electrical_actor_exposure(incident: str) -> bool:
         r"(?:(?:a|an|the|exposed|unguarded)\s+){0,3}"
         r"(?:energi[sz]ed|live)\b"
     )
-    work = (
-        r"\b(?:worked|working|contacted|touched|approached)\s+"
+    proximity = (
+        r"\b(?:contacted|touched|approached)\s+"
         r"(?:(?:on|at|with|near|the|exposed|unguarded)\s+){0,5}"
         r"(?:energi[sz]ed|live)\s+(?:electrical\s+)?parts\b|"
         r"\b(?:positioned|operated|moved)\s+(?:(?:the|a|an|lifting)\s+){0,3}"
@@ -430,7 +465,7 @@ def _electrical_actor_exposure(incident: str) -> bool:
     )
     for clause in CLAUSE_BOUNDARY.split(incident):
         if (_asserted_hazard(clause, actor) and _asserted_hazard(clause, energy)
-                and any(_asserted_hazard(clause, pattern) for pattern in (boundary, distance, work))):
+                and any(_asserted_hazard(clause, pattern) for pattern in (boundary, distance, proximity))):
             return True
     return False
 
@@ -612,7 +647,10 @@ def evaluate_event(row: Dict[str, Any]) -> PolicyDecision:
             "voltage",
         ),
     )
-    if electrical_context:
+    electrical_work = _electrical_work_report(incident, _normalized_text(row.get("Equipment_Type", "")))
+    if electrical_work is not None:
+        candidates.append(electrical_work)
+    elif electrical_context:
         controlled = _control_matches(incident, "electrical_work_practices")
         exposed = _asserted_terms(
             incident,
@@ -632,18 +670,25 @@ def evaluate_event(row: Dict[str, Any]) -> PolicyDecision:
         energized = _asserted_hazard(
             incident, r"(?<![\w-])energi[sz]ed\b|\blive[- ](?:line|overhead|busbar|bus|parts?|25)\b"
         )
-        if controlled or (exposed and energized and _electrical_actor_exposure(incident)):
+        if controlled and MISSING_ELECTRICAL_PPE.search(incident):
+            # A stated control alone cannot tell us whether the missing
+            # protection was needed for the task.
+            candidates.append(_decision(
+                "REVIEW", None, "Confirm the electrical control and the protection required for this work.",
+                "electrical_ppe", [],
+            ))
+        elif controlled or (exposed and energized and _electrical_actor_exposure(incident)):
             candidates.append(
                 _decision(
                     "CLEAR" if controlled else "VIOLATION",
                     None if controlled else "1910.333",
                     "The event states that energy isolation or an engineered approach control was maintained."
                     if controlled
-                    else "Equipment or personnel entered the restricted area around exposed energized parts.",
+                    else "The report places equipment or personnel close to an energized electrical hazard.",
                     "electrical_work_practices",
                     [
                         "energized electrical context",
-                        "control maintained" if controlled else "restricted approach",
+                        "control maintained" if controlled else "electrical proximity",
                     ],
                 )
             )
