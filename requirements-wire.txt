@@ -1,0 +1,6 @@
+# Optional CPU tracing and the existing local review workflow (Python 3.11-3.14).
+-r requirements-showcase.txt
+numpy==2.4.4
+Pillow==13.0.0
+requests==2.34.2
+scipy==1.17.1
