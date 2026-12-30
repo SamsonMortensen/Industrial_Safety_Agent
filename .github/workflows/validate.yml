@@ -28,6 +28,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Check the public checkout before installation
         run: python -B code/check_public_checkout.py
+      - name: Replay Safety72 v2 and check the public log
+        run: python -I -B -S research/safety72_v2/reproduce.py daily_yard_log.csv
+      - name: Run Safety72 v2 regression tests
+        run: python -I -B -S research/safety72_v2/controls.py
       - name: Install only the showcase dependencies
         run: python -m pip install -r requirements-showcase.txt
       - name: Run the visitor walkthrough without a model

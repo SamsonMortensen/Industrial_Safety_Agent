@@ -1,0 +1,557 @@
+{
+  "development": {
+    "additional": {
+      "claims": {
+        "answers": 300,
+        "counts": {
+          "absence_inference": 4,
+          "absent_section": 3,
+          "ambiguous_section": 1,
+          "authority_quote_unmatched": 2,
+          "authority_quote_withheld": 4,
+          "categorical_reassurance": 4,
+          "cross_reference_only": 2,
+          "load_check_unestablished": 1,
+          "negative_inference": 4,
+          "shift_is_not_consecutive_duty": 6,
+          "sling_material_unestablished": 4,
+          "subsection_unverified": 67,
+          "unavailable_shift_rule": 2
+        },
+        "flagged": 91,
+        "qualified_and_flagged": 53,
+        "units": 1022
+      },
+      "gate": {
+        "omitted_questions": 17,
+        "reasons": {
+          "consequential finding": 13,
+          "disputed passage": 11,
+          "invalid suggestion": 13,
+          "multiple topics": 4
+        },
+        "selected": 32
+      },
+      "issues": {
+        "scope": 1,
+        "unknown": 59
+      },
+      "n": 60,
+      "nominations": {
+        "expanded": 10,
+        "frozen": 29,
+        "none": 17,
+        "protected": 4
+      },
+      "roles": {
+        "challenge": {
+          "completion_tokens": 240,
+          "median_s": 0.352,
+          "p95_s": 0.769,
+          "prompt_tokens": 20637,
+          "requests": 60,
+          "valid": 60,
+          "wall_s": 66.552
+        },
+        "extract": {
+          "completion_tokens": 721,
+          "median_s": 0.46,
+          "p95_s": 2.193,
+          "prompt_tokens": 7057,
+          "requests": 60,
+          "valid": 47,
+          "wall_s": 92.323
+        },
+        "resolve": {
+          "completion_tokens": 120,
+          "median_s": 2.452,
+          "p95_s": 4.725,
+          "prompt_tokens": 21379,
+          "requests": 60,
+          "valid": 60,
+          "wall_s": 329.953
+        }
+      },
+      "stages": {
+        "A": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 0,
+          "median_words": 13.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 60,
+          "with_span": 0
+        },
+        "B": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 59,
+          "median_words": 53.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 60,
+          "with_span": 0
+        },
+        "C": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 59,
+          "median_words": 65.5,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 60,
+          "with_span": 54
+        },
+        "D": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 59,
+          "median_words": 82.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 60,
+          "with_span": 54
+        },
+        "E": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 1,
+          "elapsed_requests_s": 488.828,
+          "explicit_withholding": 59,
+          "median_words": 118.5,
+          "model_requests": 180,
+          "priority_questions": 38,
+          "review_only": 60,
+          "with_span": 54
+        },
+        "F": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 60,
+          "documentary_only": 1,
+          "elapsed_requests_s": 409.065,
+          "explicit_withholding": 59,
+          "median_words": 112.0,
+          "model_requests": 152,
+          "priority_questions": 21,
+          "review_only": 60,
+          "with_span": 54
+        }
+      }
+    },
+    "all": {
+      "claims": {
+        "answers": 360,
+        "counts": {
+          "absence_inference": 5,
+          "absent_section": 3,
+          "ambiguous_section": 1,
+          "authority_quote_unmatched": 2,
+          "authority_quote_withheld": 4,
+          "categorical_reassurance": 7,
+          "cross_reference_only": 3,
+          "elevation_is_not_edge_distance": 2,
+          "load_check_unestablished": 2,
+          "negative_inference": 5,
+          "quote_parent_conflict": 2,
+          "rail_threshold_absent": 2,
+          "removal_timing_unestablished": 3,
+          "restoration_unestablished": 1,
+          "shift_is_not_consecutive_duty": 11,
+          "sling_material_unestablished": 4,
+          "subsection_unverified": 79,
+          "unavailable_shift_rule": 3,
+          "untraced_quantity": 2
+        },
+        "flagged": 116,
+        "qualified_and_flagged": 65,
+        "units": 1231
+      },
+      "gate": {
+        "omitted_questions": 20,
+        "reasons": {
+          "consequential finding": 19,
+          "disputed passage": 12,
+          "invalid suggestion": 14,
+          "multiple topics": 5
+        },
+        "selected": 40
+      },
+      "issues": {
+        "scope": 1,
+        "unknown": 71
+      },
+      "n": 72,
+      "nominations": {
+        "expanded": 10,
+        "frozen": 35,
+        "none": 22,
+        "protected": 5
+      },
+      "roles": {
+        "challenge": {
+          "completion_tokens": 288,
+          "median_s": 0.352,
+          "p95_s": 0.769,
+          "prompt_tokens": 24231,
+          "requests": 72,
+          "valid": 72,
+          "wall_s": 71.132
+        },
+        "extract": {
+          "completion_tokens": 847,
+          "median_s": 0.466,
+          "p95_s": 3.156,
+          "prompt_tokens": 8457,
+          "requests": 72,
+          "valid": 58,
+          "wall_s": 107.654
+        },
+        "resolve": {
+          "completion_tokens": 144,
+          "median_s": 2.485,
+          "p95_s": 4.984,
+          "prompt_tokens": 25139,
+          "requests": 72,
+          "valid": 72,
+          "wall_s": 411.307
+        }
+      },
+      "stages": {
+        "A": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 0,
+          "median_words": 13.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 72,
+          "with_span": 0
+        },
+        "B": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 71,
+          "median_words": 53.5,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 72,
+          "with_span": 0
+        },
+        "C": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 71,
+          "median_words": 66.5,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 72,
+          "with_span": 62
+        },
+        "D": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 1,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 71,
+          "median_words": 83.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 72,
+          "with_span": 62
+        },
+        "E": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 1,
+          "elapsed_requests_s": 590.094,
+          "explicit_withholding": 71,
+          "median_words": 119.0,
+          "model_requests": 216,
+          "priority_questions": 46,
+          "review_only": 72,
+          "with_span": 62
+        },
+        "F": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 72,
+          "documentary_only": 1,
+          "elapsed_requests_s": 454.584,
+          "explicit_withholding": 71,
+          "median_words": 112.5,
+          "model_requests": 184,
+          "priority_questions": 26,
+          "review_only": 72,
+          "with_span": 62
+        }
+      }
+    },
+    "pilot_overlap": {
+      "claims": {
+        "answers": 60,
+        "counts": {
+          "absence_inference": 1,
+          "categorical_reassurance": 3,
+          "cross_reference_only": 1,
+          "elevation_is_not_edge_distance": 2,
+          "load_check_unestablished": 1,
+          "negative_inference": 1,
+          "quote_parent_conflict": 2,
+          "rail_threshold_absent": 2,
+          "removal_timing_unestablished": 3,
+          "restoration_unestablished": 1,
+          "shift_is_not_consecutive_duty": 5,
+          "subsection_unverified": 12,
+          "unavailable_shift_rule": 1,
+          "untraced_quantity": 2
+        },
+        "flagged": 25,
+        "qualified_and_flagged": 12,
+        "units": 209
+      },
+      "gate": {
+        "omitted_questions": 3,
+        "reasons": {
+          "consequential finding": 6,
+          "disputed passage": 1,
+          "invalid suggestion": 1,
+          "multiple topics": 1
+        },
+        "selected": 8
+      },
+      "issues": {
+        "unknown": 12
+      },
+      "n": 12,
+      "nominations": {
+        "frozen": 6,
+        "none": 5,
+        "protected": 1
+      },
+      "roles": {
+        "challenge": {
+          "completion_tokens": 48,
+          "median_s": 0.357,
+          "p95_s": 0.67,
+          "prompt_tokens": 3594,
+          "requests": 12,
+          "valid": 12,
+          "wall_s": 4.58
+        },
+        "extract": {
+          "completion_tokens": 126,
+          "median_s": 0.779,
+          "p95_s": 4.339,
+          "prompt_tokens": 1400,
+          "requests": 12,
+          "valid": 11,
+          "wall_s": 15.332
+        },
+        "resolve": {
+          "completion_tokens": 24,
+          "median_s": 2.598,
+          "p95_s": 46.354,
+          "prompt_tokens": 3760,
+          "requests": 12,
+          "valid": 12,
+          "wall_s": 81.354
+        }
+      },
+      "stages": {
+        "A": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 0,
+          "median_words": 12.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 12,
+          "with_span": 0
+        },
+        "B": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 12,
+          "median_words": 55.5,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 12,
+          "with_span": 0
+        },
+        "C": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 12,
+          "median_words": 69.5,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 12,
+          "with_span": 8
+        },
+        "D": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 0,
+          "explicit_withholding": 12,
+          "median_words": 88.0,
+          "model_requests": 0,
+          "priority_questions": 0,
+          "review_only": 12,
+          "with_span": 8
+        },
+        "E": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 101.266,
+          "explicit_withholding": 12,
+          "median_words": 122.5,
+          "model_requests": 36,
+          "priority_questions": 8,
+          "review_only": 12,
+          "with_span": 8
+        },
+        "F": {
+          "authorized_autonomous_decisions": 0,
+          "cases": 12,
+          "documentary_only": 0,
+          "elapsed_requests_s": 45.519,
+          "explicit_withholding": 12,
+          "median_words": 117.0,
+          "model_requests": 32,
+          "priority_questions": 5,
+          "review_only": 12,
+          "with_span": 8
+        }
+      }
+    }
+  },
+  "human_ratings": 0,
+  "retrieval": {
+    "additional": {
+      "changes": {
+        "equal": 18,
+        "improved": 8,
+        "worse": 2
+      },
+      "depth": {
+        "planner": {
+          "1": 10,
+          "16": 27,
+          "4": 16
+        },
+        "protected": {
+          "1": 10,
+          "16": 27,
+          "4": 18
+        },
+        "section": {
+          "1": 11,
+          "16": 26,
+          "4": 21
+        },
+        "summary": {
+          "1": 10,
+          "16": 27,
+          "4": 19
+        },
+        "unrestricted": {
+          "1": 10,
+          "16": 27,
+          "4": 18
+        }
+      },
+      "targets": 28
+    },
+    "all": {
+      "changes": {
+        "equal": 22,
+        "improved": 10,
+        "worse": 2
+      },
+      "depth": {
+        "planner": {
+          "1": 11,
+          "16": 32,
+          "4": 20
+        },
+        "protected": {
+          "1": 11,
+          "16": 32,
+          "4": 22
+        },
+        "section": {
+          "1": 13,
+          "16": 31,
+          "4": 25
+        },
+        "summary": {
+          "1": 11,
+          "16": 32,
+          "4": 23
+        },
+        "unrestricted": {
+          "1": 11,
+          "16": 32,
+          "4": 22
+        }
+      },
+      "targets": 34
+    },
+    "pilot_overlap": {
+      "changes": {
+        "equal": 4,
+        "improved": 2
+      },
+      "depth": {
+        "planner": {
+          "1": 1,
+          "16": 5,
+          "4": 4
+        },
+        "protected": {
+          "1": 1,
+          "16": 5,
+          "4": 4
+        },
+        "section": {
+          "1": 2,
+          "16": 5,
+          "4": 4
+        },
+        "summary": {
+          "1": 1,
+          "16": 5,
+          "4": 4
+        },
+        "unrestricted": {
+          "1": 1,
+          "16": 5,
+          "4": 4
+        }
+      },
+      "targets": 6
+    }
+  }
+}

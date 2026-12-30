@@ -1,0 +1,10 @@
+{
+  "README.md": "04e5f6d18ded18e747b2b7ed7ba29c20404901826b650c53bc701a810dc0f1b4",
+  "aggregates.json": "af74871405f9a5dc9e54fce6550027719b59d6a49ef950cc442f0ea351d44d0a",
+  "controls.py": "3a60de72dbc0ebdcb9bb0a7e8e04db69cc4008b121469ec7e82f10f97047ef1a",
+  "mechanics.py": "c990a3657ea679523bb9c651fd3a2e5d500ec1e5bd6f23b387ba24ef8601fcfb",
+  "rankings.json": "c0799aee460f9b64995300d14e81b15c67f1007c8b5f193ba4c011bdfbe81c3c",
+  "reproduce.py": "006bfa6d9a170dbfa81923b5feea36a7f769a386ebefb1b31ea63ede70bf17f4",
+  "roles.py": "258add8d833b4285e86fe18dcf6a58f8a664d1aacec2cec279ed984ec0189a0e",
+  "verify_claims.py": "b7490cce6b90918d1e1a33a8e2859d32e35e6519d00620a5f53b53315a90dfe5"
+}
