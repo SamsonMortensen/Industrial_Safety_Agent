@@ -274,6 +274,8 @@ The [decision checks](docs/DECISION_SCORING.md) explain the scoring. The [charge
 
 ## Earlier experiments
 
+In [Safety72 v2](research/safety72_v2/README.md) I asked how often I'd find the expected section if I stopped after four results. I found 72 distinct descriptions in 1,000 synthetic records. After separating the pilot, I had 28 descriptions with a section I could check. I compared three searches and two ways of combining their results. The original search found 16 of 28 in the first four, both combinations found 18 and searching whole sections found 21.
+
 The [results report](docs/RESULTS.md) covers earlier audits, retrieval, fine-tuning and calibration. Their settings and denominators differ from the replay above. The [retrieval comparison](docs/RETRIEVAL_IMPROVEMENT.md) asks whether the search found the expected section. The replay asks which section the program actually returned when it flagged a report.
 
 See the [Fresh QLoRA result](docs/SETUP_AND_EXPERIMENTS.md#fresh-qlora-result) for the saved 56-case comparison. The [setup and experiment guide](docs/SETUP_AND_EXPERIMENTS.md) also covers the scope of the legal sources, including 49 U.S.C. 21103, and the optional tools. Historical results stay separate from independent evaluation and model promotion.
