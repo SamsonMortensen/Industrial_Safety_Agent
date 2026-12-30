@@ -265,7 +265,7 @@ The smaller `python -B code/vision_review_demo.py` example runs with Python 3.11
 
 ### [Can you follow two strands behind an obstruction?](docs/WIRE_TRACING.md)
 
-The optional wire tracer follows light and dark lines in a still image. Try it with two synthetic strands nine pixels apart. The preview marks where each strand disappears and leaves the gap open. The agent keeps the frame in **REVIEW** even if it finds no line. This runs locally on a CPU with no model weights.
+The **experimental wire tracer** is an optional CPU module that follows light and dark lines in a still image. Try it with two synthetic strands nine pixels apart. The preview marks where each strand disappears and leaves the gap open. The agent keeps the frame in **REVIEW** even if it finds no line. No model weights are needed.
 
 ### [What Can Happen Between Eight Frames?](research/eight_frames/README.md)
 

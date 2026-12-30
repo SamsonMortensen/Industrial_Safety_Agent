@@ -1,5 +1,7 @@
 # Follow a line through an obstruction
 
+**Experimental feature.** Use this module to inspect image geometry. It cannot establish whether a wire is present or whether a scene is safe.
+
 A thin line disappears behind a thick strip. Where does the visible evidence end? The [optional tracer](../code/vision_wire_trace.py) marks both ends and leaves the unseen pixels alone. It sends a frame selected by a reviewer through the agent's existing local review workflow.
 
 ## Try it in a separate environment
