@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What Can Happen Between Eight Frames?</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    --ink: #132c42; --muted: #485e70; --line: #cedae1;
+    --teal: #006a61; --blue: #295aa1; --gold: #ffdc8a;
+  }
+  body {
+    margin: 0; background: #f3f6f7; color: var(--ink);
+    font: 16px/1.48 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 1000px; margin: auto; padding: 28px 26px 40px }
+  h1,h2,p { margin: 0 }
+  h1 { margin: 5px 0 10px; font-size: clamp(30px,4.6vw,46px); line-height: 1.1; letter-spacing: -.04em }
+  h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.02em }
+  .meta { color: var(--teal); font-size: 13px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase }
+  .lead { max-width: 76ch; font-size: 17px }
+  .panel { background: white; border: 1px solid var(--line); border-radius: 16px; margin-top: 18px; padding: 20px 26px }
+  .controls,.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 34px }
+  label,.row,.metric { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; flex-wrap: wrap }
+  label,summary { font-weight: 700 }
+  .note,output,.row span,.lead,details p { color: var(--muted) }
+  .note,output,.row span,.legend { font-size: 14px; font-weight: 450 }
+  output { font-weight: 600 }
+  input { width: 100%; margin: 3px 0; height: 24px; cursor: pointer; accent-color: var(--teal) }
+  :focus-visible { outline: 3px solid #bd5200; outline-offset: 3px }
+  .examples,.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 6px }
+  button {
+    border: 1px solid #aac0c9; border-radius: 7px; background: #fff; color: var(--ink);
+    padding: 7px 12px; font: 600 14px/1.35 system-ui,sans-serif; cursor: pointer;
+  }
+  button:hover { background: #edf5f5 }
+  button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: white }
+  .legend { padding-top: 15px; margin: 16px 0 12px; border-top: 1px solid var(--line); gap: 6px 17px }
+  .legend span { display: inline-flex; align-items: center; gap: 7px }
+  .legend i { width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50% }
+  .legend .band { width: 23px; border: solid #a66400; border-width: 0 1px; border-radius: 0; background: var(--gold) }
+  .legend .filled { background: var(--ink) }
+  #interval { font-weight: 650 }
+  .endpoints { --color: var(--blue) }
+  .centers { --color: var(--teal) }
+  .row strong,.metric strong { color: var(--color) }
+  .timeline { margin-inline: 9px }
+  .track {
+    position: relative; height: 42px; margin: 5px 0 12px;
+    background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12.5%), #f6f8fa;
+    box-shadow: 1px 0 var(--line);
+  }
+  .track::before {
+    content: ""; position: absolute; inset: 0 auto 0 var(--begin);
+    width: var(--width); background: var(--gold); box-shadow: inset 1px 0 #a66400, inset -1px 0 #a66400;
+  }
+  .track::after { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--color) }
+  .sample {
+    position: absolute; top: 50%; transform: translate(-50%,-50%); z-index: 1;
+    background: white; border: 2px solid var(--color); border-radius: 50%; width: 13px; height: 13px;
+  }
+  .sample.hit { background: var(--color); outline: 2px solid white; width: 17px; height: 17px }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin: -7px 0 11px }
+  .axis span { width: 0; display: flex; justify-content: center; white-space: nowrap }
+  #summary { font-weight: 620; font-size: 15px }
+  .totals { margin: 15px 0 }
+  .metric { margin-bottom: 6px }
+  .meter { height: 9px; border-radius: 3px; background: #e6edf0; overflow: hidden }
+  .meter div { height: 100%; background: var(--color) }
+  details { margin-top: 16px; font-size: 15px }
+  details p { margin-top: 8px }
+  summary { cursor: pointer }
+  @media (max-width: 700px) {
+    main { padding: 18px 11px 30px }
+    .panel { padding: 16px 14px }
+    .controls,.totals { grid-template-columns: 1fr; gap: 8px }
+    .row span { font-size: 13px }
+    .timeline { margin-inline: 8px }
+    .legend { gap: 7px 12px }
+    input { height: 30px }
+    button { padding: 9px; flex: 1 1 42% }
+    .examples span { flex-basis: 100% }
+    .lead { font-size: 16px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">Synthetic clip &nbsp; / &nbsp; 8 seconds &nbsp; / &nbsp; 30 fps</p>
+    <h1>What Can Happen Between Eight Frames?</h1>
+    <p class="lead">I picked eight frames two ways. If something happens for half a second, will I see any part of it in the frames I picked?</p>
+  </header>
+  <noscript><p>This timing example needs JavaScript enabled in your browser. It runs offline.</p></noscript>
+  <section class="panel" aria-label="Move the event along both timelines">
+    <div class="controls">
+      <div>
+        <label for="start">Event start <output for="start" id="startLabel"></output></label>
+        <input id="start" type="range" min="0" max="225" value="38" step="1">
+      </div>
+      <div>
+        <label for="duration">Duration <output for="duration" id="durationLabel"></output></label>
+        <input id="duration" type="range" min="1" max="240" value="15" step="1">
+      </div>
+    </div>
+    <div class="examples">
+      <span class="note">Try half a second</span>
+      <button id="centersOnly" data-start="38">Centers only</button>
+      <button id="endpointsOnly" data-start="27">Endpoints only</button>
+      <button id="both" data-start="97">Both</button>
+      <button id="neither" data-start="48">Neither</button>
+    </div>
+    <div class="legend">
+      <span><i class="band"></i><span id="interval"></span></span>
+      <span><i class="filled"></i>Inside the event</span>
+      <span><i></i>Outside</span>
+    </div>
+    <div class="endpoints">
+      <div class="row"><strong>Endpoints</strong><span>Include the first and last frames.</span></div>
+      <div class="timeline"><div class="track" id="endpointsTrack" role="img"></div></div>
+    </div>
+    <div class="centers">
+      <div class="row"><strong>Centers</strong><span>Take one near the middle of each of eight equal time segments.</span></div>
+      <div class="timeline">
+        <div class="track" id="centersTrack" role="img"></div>
+        <div class="axis" aria-hidden="true">
+          <span>0 s</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          <span>5</span><span>6</span><span>7</span><span>8 s</span>
+        </div>
+      </div>
+    </div>
+    <p id="summary" role="status" aria-atomic="true">Frames inside this event &nbsp; Endpoints <b id="endpointsHits"></b> &nbsp; / &nbsp; Centers <b id="centersHits"></b></p>
+  </section>
+  <section class="panel" aria-labelledby="compare">
+    <h2 id="compare">How often would I miss it entirely?</h2>
+    <p class="note">I tried all <strong id="possible"></strong> possible starts for this duration. The bars count starts with no selected frame inside the event. Shorter is better.</p>
+    <div class="totals">
+      <div class="endpoints">
+        <div class="metric"><strong>Endpoints</strong><span><b id="endpointsEmpty"></b> empty <span id="endpointsPercent"></span></span></div>
+        <div class="meter" aria-hidden="true"><div id="endpointsBar"></div></div>
+      </div>
+      <div class="centers">
+        <div class="metric"><strong>Centers</strong><span><b id="centersEmpty"></b> empty <span id="centersPercent"></span></span></div>
+        <div class="meter" aria-hidden="true"><div id="centersBar"></div></div>
+      </div>
+    </div>
+    <p>Moving the start changes the example above. Changing the duration changes the totals. A frame inside the event gives me a chance to see it. It may still take several frames to tell what happened.</p>
+  </section>
+  <details>
+    <summary>Which frames did I use?</summary>
+    <p>I numbered 240 synthetic frames from 0 through 239. Each dot sits at the start of its frame. I spaced the endpoints evenly from frame 0 to frame 239. For centers I split that same span into eight equal parts and used each midpoint. I chose the nearest frame, taking the earlier one on a tie.</p>
+    <p><strong>Endpoints</strong> &nbsp; <span id="endpointsList"></span></p>
+    <p><strong>Centers</strong> &nbsp; <span id="centersList"></span></p>
+    <p>The first event frame counts. The first frame after the event does not. For example, an event starting on frame 38 and lasting 15 frames covers frames 38 through 52. I only count starts that fit the whole event inside the clip.</p>
+    <p>This exercise checks timing. It uses no footage or model. The fractions above describe this example alone and cannot establish how often an incident would be detected in a workplace.</p>
+  </details>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const frameCount = 240;
+const last = frameCount - 1;
+const nearest = x => Math.ceil(x - 0.5);
+const schedules = {
+  endpoints: Array.from({length: 8}, (_, i) => nearest(i * last / 7)),
+  centers: Array.from({length: 8}, (_, i) => nearest((2 * i + 1) * last / 16))
+};
+const startInput = byId("start");
+const durationInput = byId("duration");
+const examples = document.querySelectorAll("[data-start]");
+
+for (const [name, frames] of Object.entries(schedules)) {
+  byId(name + "List").textContent = frames.join(", ");
+  const track = byId(name + "Track");
+  for (const frame of frames) {
+    const marker = document.createElement("span");
+    marker.className = "sample";
+    marker.dataset.frame = frame;
+    marker.style.left = 100 * frame / frameCount + "%";
+    marker.title = "Frame " + frame;
+    track.append(marker);
+  }
+}
+
+function update() {
+  const width = Number(durationInput.value);
+  const total = frameCount - width + 1;
+  startInput.max = total - 1;
+  const start = Number(startInput.value);
+  const end = start + width;
+  const labels = {
+    start: "Frame " + start + " / " + (start / 30).toFixed(2) + " s",
+    duration: width + (width === 1 ? " frame" : " frames") + " / " + (width / 30).toFixed(2) + " s"
+  };
+  for (const [id, label] of Object.entries(labels)) {
+    byId(id + "Label").textContent = label;
+    byId(id).setAttribute("aria-valuetext", label);
+  }
+  byId("interval").textContent = width === 1 ? "Event on frame " + start :
+    "Event on frames " + start + " to " + (end - 1);
+  byId("possible").textContent = total;
+  for (const button of examples) {
+    button.setAttribute("aria-pressed", width === 15 && Number(button.dataset.start) === start);
+  }
+
+  for (const [name, frames] of Object.entries(schedules)) {
+    const track = byId(name + "Track");
+    track.style.setProperty("--begin", 100 * start / frameCount + "%");
+    track.style.setProperty("--width", 100 * width / frameCount + "%");
+    const inside = frames.filter(f => start <= f && f < end);
+    for (const marker of track.children) {
+      marker.classList.toggle("hit", inside.includes(Number(marker.dataset.frame)));
+    }
+    track.setAttribute("aria-label", name + " frames inside this event, " + (inside.join(", ") || "none"));
+    byId(name + "Hits").textContent = inside.length;
+
+    let empty = 0;
+    for (let s = 0; s < total; ++s) {
+      if (!frames.some(f => s <= f && f < s + width)) ++empty;
+    }
+    const pct = 100 * empty / total;
+    byId(name + "Empty").textContent = empty;
+    byId(name + "Percent").textContent = "(" + pct.toFixed(1) + "%)";
+    byId(name + "Bar").style.width = pct + "%";
+  }
+}
+
+for (const button of examples) {
+  button.addEventListener("click", () => {
+    durationInput.value = 15;
+    startInput.max = frameCount - 15;
+    startInput.value = button.dataset.start;
+    update();
+  });
+}
+startInput.addEventListener("input", update);
+durationInput.addEventListener("input", update);
+update();
+</script>
+</html>

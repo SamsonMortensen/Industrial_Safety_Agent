@@ -263,6 +263,10 @@ A report can start with a short description or a frame someone needs to check. I
 
 The smaller `python -B code/vision_review_demo.py` example runs with Python 3.11 or newer and no extra packages. It also prints counts from an earlier smoke study. Of 47 marked frames, 27 reached review. The first proposed box matched the annotation in 9 of those 27. [How the scan and the saved study differ](docs/OFFLINE_VISION.md).
 
+### [What Can Happen Between Eight Frames?](research/eight_frames/README.md)
+
+If a box falls off a pallet in half a second, do I get a frame of it falling? I tried two ways of picking eight frames from an eight-second synthetic clip. Both missed the fall entirely for 62 of 226 possible starts. You can move the fall yourself in the offline example and check the counts with Python.
+
 ## How to read a decision
 
 - **REVIEW** leaves the conclusion open. Read the follow-up questions and check the source text.
